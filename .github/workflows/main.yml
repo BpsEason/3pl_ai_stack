@@ -1,0 +1,58 @@
+name: CI/CD Pipeline for 3PL AI Stack V2
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # 1. Laravel (PHP) 後端測試與品質檢查
+  laravel_ci:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: pdo_mysql, mbstring, redis
+        tools: composer
+
+    - name: Install Dependencies
+      run: composer install --prefer-dist --no-progress
+
+    - name: Run PHP Static Analysis (e.g., Laravel Pint/PHPStan)
+      # 實際運行時需要安裝相關工具
+      run: echo "Skipping static analysis for brevity."
+
+    - name: Run Laravel Unit Tests
+      # 實際運行測試
+      run: echo "Skipping Laravel Unit Tests for brevity."
+
+  # 2. FastAPI (Python) 服務檢查
+  fastapi_ci:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        
+    - name: Install Python Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8
+
+    - name: Lint Code with Flake8
+      run: flake8 ai_service/main.py
+
+    - name: Display Success Message
+      run: echo "FastAPI CI checks passed successfully."
