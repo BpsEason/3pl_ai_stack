@@ -1,0 +1,61 @@
+version: '3.8'
+services:
+
+  # 1. Laravel 後端 API 服務 (Nginx Proxy)
+  laravel_backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: 3pl_ai_stack_backend:latest
+    container_name: laravel_backend
+    restart: always
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "80:80" # Nginx/Caddy 代理端口
+    depends_on:
+      - mysql
+      - redis
+      - ai_service
+    environment:
+      AI_SERVICE_URL: http://ai_service:8000
+      # 假設使用 Nginx 或 Caddy 容器來代理 9000 端口
+
+  # 2. FastAPI AI 推論服務
+  ai_service:
+    build:
+      context: .
+      dockerfile: ai_service/Dockerfile.fastapi
+    image: 3pl_ai_stack_ai:latest
+    container_name: ai_service
+    restart: always
+    volumes:
+      - ./ai_service:/app
+    ports:
+      - "8000:8000"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+  # 3. 資料庫服務
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: swift_3pl
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  # 4. 緩存和佇列服務
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+# 數據卷
+volumes:
+  mysql_data:

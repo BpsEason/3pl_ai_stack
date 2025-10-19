@@ -1,0 +1,24 @@
+# 使用 Python 3.11 Slim 版本作為基礎
+FROM python:3.11-slim
+
+# 設定環境變數
+ENV PYTHONUNBUFFERED 1
+
+# 設定工作目錄
+WORKDIR /app
+
+# 複製 AI 服務相關檔案
+COPY ./ai_service /app/
+
+# 安裝依賴 (假設 AI 服務需要 FastAPI, Uvicorn, Pydantic, Requests)
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    requests \
+    pydantic
+
+# 暴露 FastAPI 端口
+EXPOSE 8000
+
+# 啟動 Uvicorn 服務
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
